@@ -186,12 +186,83 @@ NAME_ALIASES <- c(
   "Aiden Gallant"          = "Aidan Gallant",
   "Charlie Humphreys"      = "Charlie Humphries",
   "Manuel Gonzales Deibe"  = "Manuel Gonzalez",
-  "Wyatt Appelton"         = "Wyatt Appleton"
+  "Wyatt Appelton"         = "Wyatt Appleton",
+  # Wellness form: nicknames, extra surnames and typos (Dec 2026). Case,
+  # accents, curly apostrophes and stray punctuation are handled by
+  # name_key(), so only genuinely different spellings need listing here.
+  "Manuel Gonzalez Deibe"  = "Manuel Gonzalez",
+  "Manu Deibe"             = "Manuel Gonzalez",
+  "Olly OConnor"           = "Ollie O'Connor",
+  "Olly O'Connor"          = "Ollie O'Connor",
+  "Ollie OConnor"          = "Ollie O'Connor",
+  "Joshua Spence"          = "Josh Spence",
+  "Josh Echols"            = "Joshua Echols",
+  "Tamati"                 = "Tamati Frey",
+  "Bauti"                  = "Bautista Araujo",
+  "Bautista"               = "Bautista Araujo",
+  "Bauti Araujo"           = "Bautista Araujo",
+  "Bautistav"              = "Bautista Araujo",
+  "Ish Safodien"           = "Ishma-eel Safodien",
+  "Elvis Garza"            = "Elias Garza",
+  "Leo Ven"                = "Leo Venables",
+  "Nahuelwingord"          = "Nahuel Wingord",
+  "Nahuro Wingord"         = "Nahuel Wingord",
+  "Logan Ballonger"        = "Logan Ballinger",
+  "LoganBallinger"         = "Logan Ballinger",
+  "Maddoc Tinker"          = "Maddox Tinker",
+  "John Maddox Tinker"     = "Maddox Tinker",
+  "Jonty Les"              = "Jonty Lee",
+  "Manuel Torrs"           = "Manuel Torres",
+  "Alaipulotu Uaisele"     = "Alai Uaisele",
+  "Alaipulotu Tevita Kuluni Uaisele" = "Alai Uaisele",
+  "Alai please Uaisele"    = "Alai Uaisele",
+  "Shawn Lenzsch"          = "Sean Lenzsch",
+  "Sean Lenzsch was"       = "Sean Lenzsch",
+  "Bastien's Tellier Flutre" = "Bastien Tellier Flutre",
+  "Charlie Humphreys's"    = "Charlie Humphries",
+  "Chumphreys"             = "Charlie Humphries",
+  "Chapter Humphreys"      = "Charlie Humphries",
+  "Charlie Barlworth"      = "Charlie Barkworth",
+  "Sederick Saxon"         = "Sederik Saxon",
+  "Felix"                  = "Felix Lowe",
+  "Crispen Mashingadze"    = "Crispen Mashingaidze",
+  "Karch Hoffman"          = "James Hoffman",   # goes by Karch
+  "Karch Hoffma"           = "James Hoffman"
 )
 
+# Matching key for names typed into forms: ignores capitalisation, accents
+# (González = Gonzalez), curly vs straight apostrophes, anything in
+# brackets, stray punctuation and extra spaces. Exact matching split one
+# athlete into several ("Manuel Torres" / "Manuel torres") and dropped
+# others entirely, so every name comparison in the app goes through this.
+name_key <- function(x) {
+  x <- as.character(x)
+  x <- gsub("[\u2018\u2019`]", "'", x)
+  x <- gsub("\\(.*?\\)", "", x)
+  x <- stringi::stri_trans_general(x, "Latin-ASCII")
+  x <- gsub("[^A-Za-z' -]", "", x)
+  tolower(str_squish(x))
+}
+
+ALIAS_BY_KEY <- setNames(unname(NAME_ALIASES), name_key(names(NAME_ALIASES)))
+
 canonical_name <- function(x) {
-  x <- str_squish(as.character(x))
-  ifelse(x %in% names(NAME_ALIASES), NAME_ALIASES[x], x)
+  k <- name_key(x)
+  out <- str_squish(as.character(x))
+  hit <- !is.na(k) & k %in% names(ALIAS_BY_KEY)
+  out[hit] <- unname(ALIAS_BY_KEY[k[hit]])
+  out
+}
+
+# Snap free-typed names onto the GPS roster's spelling when they match by
+# key ("manuel torres" -> "Manuel Torres"). Names with no roster match are
+# returned unchanged, so nobody is dropped silently.
+match_to_roster <- function(x, roster_names) {
+  roster_names <- unique(roster_names)
+  i <- match(name_key(x), name_key(roster_names))
+  out <- as.character(x)
+  out[!is.na(i)] <- roster_names[i[!is.na(i)]]
+  out
 }
 
 fetch_gps_sheet <- function() {
@@ -305,6 +376,9 @@ apply_roster_override <- function(gps) {
   ov <- ov |>
     select(any_of(c("athlete_name", "position", "position_group", "vmax"))) |>
     rename(any_of(c(vmax_tested = "vmax")))
+  # roster.csv is typed by hand too: snap its names onto the GPS spelling.
+  ov$athlete_name <- match_to_roster(canonical_name(ov$athlete_name),
+                                     gps$athlete_name)
 
   out <- gps |>
     left_join(ov, by = "athlete_name", suffix = c("", "_ov")) |>
@@ -432,9 +506,13 @@ fetch_wellness <- function() {
     ) |>
     filter(!is.na(date)) |>
     # One row per athlete-day: keep the latest submission (form resubmits).
-    group_by(athlete_name, date) |>
+    # Grouped on the name key so "Manuel torres" and "Manuel Torres" on the
+    # same morning count as one submission, not two athletes.
+    mutate(.key = name_key(athlete_name)) |>
+    group_by(.key, date) |>
     slice_max(timestamp, n = 1, with_ties = FALSE) |>
     ungroup() |>
+    select(-.key) |>
     select(date, athlete_name, sleep_quantity, sleep_quality, energy,
            soreness, stress, aches, treatment, atc_notes, severity)
 }
@@ -937,7 +1015,10 @@ load_all_data <- function(weeks = 10) {
   wellness_live <- FALSE
   wellness <- if (has_wellness_sheet()) {
     tryCatch({
-      w <- fetch_wellness() |>
+      w <- fetch_wellness()
+      # Form names onto the GPS roster's spelling (case, accents, spacing).
+      w$athlete_name <- match_to_roster(w$athlete_name, roster$athlete_name)
+      w <- w |>
         left_join(roster |> select(athlete_id, athlete_name),
                   by = "athlete_name") |>
         # Names not (yet) in the roster mapping still need a stable grouping
