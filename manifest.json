@@ -3080,7 +3080,7 @@
         "Package": "xfun",
         "Type": "Package",
         "Title": "Supporting Functions for Packages Maintained by 'Yihui Xie'",
-        "Version": "0.56",
+        "Version": "0.57",
         "Authors@R": "c(\n  person(\"Yihui\", \"Xie\", role = c(\"aut\", \"cre\", \"cph\"), email = \"xie@yihui.name\", comment = c(ORCID = \"0000-0003-0645-5666\", URL = \"https://yihui.org\")),\n  person(\"Wush\", \"Wu\", role = \"ctb\"),\n  person(\"Daijiang\", \"Li\", role = \"ctb\"),\n  person(\"Xianying\", \"Tan\", role = \"ctb\"),\n  person(\"Salim\", \"Brüggemann\", role = \"ctb\", email = \"salim-b@pm.me\", comment = c(ORCID = \"0000-0002-5329-5987\")),\n  person(\"Christophe\", \"Dervieux\", role = \"ctb\"),\n  person()\n  )",
         "Description": "Miscellaneous functions commonly used in other packages maintained by 'Yihui Xie'.",
         "Depends": "R (>= 3.2.0)",
@@ -3093,18 +3093,13 @@
         "RoxygenNote": "7.3.3",
         "VignetteBuilder": "litedown",
         "NeedsCompilation": "yes",
-        "Packaged": "2026-01-18 04:03:19 UTC; yihui",
+        "Packaged": "2026-03-19 17:27:02 UTC; yihui",
         "Author": "Yihui Xie [aut, cre, cph] (ORCID:\n    <https://orcid.org/0000-0003-0645-5666>, URL: https://yihui.org),\n  Wush Wu [ctb],\n  Daijiang Li [ctb],\n  Xianying Tan [ctb],\n  Salim Brüggemann [ctb] (ORCID: <https://orcid.org/0000-0002-5329-5987>),\n  Christophe Dervieux [ctb]",
         "Maintainer": "Yihui Xie <xie@yihui.name>",
         "Repository": "CRAN",
-        "Date/Publication": "2026-01-18 06:10:03 UTC",
-        "Built": "R 4.4.3; aarch64-apple-darwin20; 2026-01-18 06:24:44 UTC; unix",
-        "Archs": "xfun.so.dSYM",
-        "RemoteType": "standard",
-        "RemotePkgRef": "xfun",
-        "RemoteRef": "xfun",
-        "RemoteRepos": "https://cran.rstudio.com",
-        "RemoteSha": "0.56"
+        "Date/Publication": "2026-03-20 16:50:02 UTC",
+        "Built": "R 4.4.3; aarch64-apple-darwin20; 2026-03-20 20:29:34 UTC; unix",
+        "Archs": "xfun.so.dSYM"
       }
     },
     "xtable": {
@@ -3177,13 +3172,16 @@
       "checksum": "5d6a551d89d8db37b006291b5d1c3817"
     },
     "app.R": {
-      "checksum": "0cdd5b488d1c336e490d1054cb903fdf"
+      "checksum": "f92ea6ccfaa18d1dd0fd90c7d3c0b469"
+    },
+    "data.zip": {
+      "checksum": "2b55b557acc77b4ff0fd9576e6b7ecee"
     },
     "data/2026 Life University Roster.xlsx": {
       "checksum": "0a7f9b84ad1d778e1104fa3065660517"
     },
     "data/2026-2027 LIFE U GPS Master Database.xlsx": {
-      "checksum": "fef4c5dc45c70609b66a25f3f79ec838"
+      "checksum": "95249ad29d80f87d89dac7ce703eb6e8"
     },
     "data/availability.csv": {
       "checksum": "cec16e223620c20745d24b56455432fc"
@@ -3191,53 +3189,110 @@
     "data/roster.csv": {
       "checksum": "628aa178e2af5284ef10db4f419a8685"
     },
+    "data/season_plan.xlsx": {
+      "checksum": "6390b2931dbdc93582458bff0a99ab8b"
+    },
     "DEPLOYMENT.md": {
       "checksum": "19c4e48bb328cc07ed9f532602e8c9dc"
     },
+    "R.zip": {
+      "checksum": "b417557375953d7c94ccefbd1a2885f0"
+    },
+    "R/_disable_autoload.R": {
+      "checksum": "7e388f09880cd2721d8d6ab3224bbfcf"
+    },
     "R/data_sources.R": {
-      "checksum": "c79924303a0e6c8d4e18a1e94dfd142b"
+      "checksum": "88c726c2b69c5319de435919bcd11a95"
     },
     "R/global.R": {
-      "checksum": "56ecc9866c883a912bf391ae4a4236f0"
+      "checksum": "5fef7a2acc1491a5fccf82096a7a0824"
     },
     "R/mod_availability.R": {
-      "checksum": "d204825066712276b2ca920c6dcad85d"
+      "checksum": "c43767f5c7f6722403b0035b7c53687c"
     },
     "R/mod_home.R": {
-      "checksum": "985bc5a784577f7ef79f54be9f752693"
+      "checksum": "d3db87a918afe9ef522ea84603e543f5"
     },
     "R/mod_individual.R": {
-      "checksum": "ea3a434bc2305377cc884b3e2614e794"
+      "checksum": "567ccaa92c8bb01b08688420e225dbea"
+    },
+    "R/mod_load_hub.R": {
+      "checksum": "5d257f22071b3f77aac564d141354b81"
     },
     "R/mod_longitudinal.R": {
-      "checksum": "ee2da52a7251b9cc1255eb85623d4d0c"
+      "checksum": "1434cd2b901492aca7b7d6112e2a87f6"
+    },
+    "R/mod_match_analyzer.R": {
+      "checksum": "66e93fea8ee0be145439ae9860cd38b9"
     },
     "R/mod_match_day.R": {
-      "checksum": "0c603f4ed2aac4c438645e9948475ec0"
+      "checksum": "f2b35afc98e436bc07fc7069e30e33fc"
     },
     "R/mod_match_minutes.R": {
-      "checksum": "25f06274167b9723fbd52f5a60e58ae0"
+      "checksum": "2912b1217469e8c9d2d88c91d7dcf81f"
     },
     "R/mod_positional.R": {
-      "checksum": "861247ce64161f77699d1180fdba23f1"
+      "checksum": "90946d0fea2af41c36b1c9946727643d"
+    },
+    "R/mod_season_plan.R": {
+      "checksum": "afa9b800603c77da19f869d2f012f895"
     },
     "R/mod_speed_vaccine.R": {
-      "checksum": "d5ab05e2738b2e6e3564556ae083a6bb"
+      "checksum": "17873446d0e2d93366b2c6983a03725e"
     },
     "R/mod_testing.R": {
-      "checksum": "842e8fc9b6fb21838396231d042fa50d"
+      "checksum": "797a199502672d1c7a5a3c75ec94aeaf"
     },
     "R/mod_weekly_load.R": {
-      "checksum": "acb87c0efb6c793351edbbc7e0a11f44"
+      "checksum": "601745405d8b2932a2f789a235a4c058"
     },
     "R/mod_wellness.R": {
-      "checksum": "5887ef367adbcda3cd219e1f814f3e58"
+      "checksum": "9e993ed195da73251268df56ad7dc704"
+    },
+    "R/season_plan.R": {
+      "checksum": "b9351be14be4eb36c2213ce70a0d5349"
+    },
+    "R/ui_helpers.R": {
+      "checksum": "1e776645184f72bb6b6e143b2bfdf8ad"
     },
     "R/utils_metrics.R": {
-      "checksum": "57ae297855fe40a8df5ef01678c6a742"
+      "checksum": "af5b6ee5cab87bae37bd9705aba670e1"
+    },
+    "R/viz_helpers.R": {
+      "checksum": "86f92b31531f536ab3c5c587f22ac79b"
     },
     "README.md": {
-      "checksum": "eabb53ccc84fe2b8b8251175730b5498"
+      "checksum": "efa295324a94d4fddbc14994fc802a17"
+    },
+    "www/ams.css": {
+      "checksum": "ddde487cd36387e576ba9cdf9a4c6c13"
+    },
+    "www/ams.js": {
+      "checksum": "eebdf78917e9ec866c354f513c1d67f8"
+    },
+    "www/img/eagle.png": {
+      "checksum": "c037c720a1be4d0727951b1035ee7ba7"
+    },
+    "www/img/garzza.jpg": {
+      "checksum": "5f702fa9814b77f22881b518b936d11f"
+    },
+    "www/img/ishy.jpg": {
+      "checksum": "f763eadf94f4bd68ee68fac6dd39c42f"
+    },
+    "www/img/james.jpg": {
+      "checksum": "38bb4e9f8fcce84cf4de708ef4506499"
+    },
+    "www/img/jonty.jpg": {
+      "checksum": "064a4d08b915611e1ba74227385908ff"
+    },
+    "www/img/lineout.jpg": {
+      "checksum": "c75d0415ad17e3015c0ac69062a92887"
+    },
+    "www/img/logan.jpg": {
+      "checksum": "cccd6f73dff2a7693fa333275aa3ba59"
+    },
+    "www/img/team.jpg": {
+      "checksum": "3a81d4854539c2cba77d2c7b79b05e56"
     }
   },
   "users": null
