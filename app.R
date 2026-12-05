@@ -71,45 +71,69 @@ for (f in rest) source(f)
 app_password <- function() Sys.getenv("APP_PASSWORD", "")
 
 # ------------------------------------------------------------------------------
-# Main interface. navset_bar (not page_navbar) so it can be rendered *after*
-# login -- keeping athlete medical data off the page until authenticated.
+# Main interface: side rail + hidden-tab content area (Dec 2026 redesign).
+# The rail's buttons call amsNav() (www/ams.js), which sets input$nav_to; the
+# server then switches the hidden navset. Rendered *after* login, keeping
+# athlete medical data off the page until authenticated.
 # ------------------------------------------------------------------------------
+AMS_TABS <- list(
+  list("home",         "Home",                 "house"),
+  list("plan",         "Season Plan",          "calendar-days"),
+  list("availability", "Availability",         "user-check"),
+  list("hub",          "Load Management Hub",  "gauge-high"),
+  list("analyzer",     "Match Analyzer",       "trophy"),
+  list("vaccine",      "Speed Vaccine",        "bolt"),
+  list("wellness",     "Wellness",             "bed"),
+  list("testing",      "Testing",              "dumbbell"),
+  list("individual",   "Individual Report",    "id-card")
+)
 app_body <- function() {
-  navset_bar(
-    title = span(icon("shield-halved"), " Life University Rugby"),
-    # fillable = FALSE is essential: with fill behaviour on, every card and
-    # plot is compressed to share one viewport height instead of taking the
-    # height it asks for, and the page collapses into an unreadable strip.
-    fillable = FALSE,
-    nav_panel("Home", icon = icon("house"), mod_home_ui("home")),
-    nav_panel("Availability", icon = icon("user-check"),
-              mod_availability_ui("availability")),
-    nav_panel("Weekly Load", icon = icon("gauge-high"),
-              mod_weekly_load_ui("weekly")),
-    nav_panel("Longitudinal", icon = icon("chart-line"),
-              mod_longitudinal_ui("longitudinal")),
-    nav_panel("Speed Vaccine", icon = icon("bolt"),
-              mod_speed_vaccine_ui("vaccine")),
-    nav_panel("Positional", icon = icon("users"),
-              mod_positional_ui("positional")),
-    nav_panel("Match Minutes", icon = icon("stopwatch"),
-              mod_match_minutes_ui("minutes")),
-    nav_panel("Match Day", icon = icon("trophy"),
-              mod_match_day_ui("matchday")),
-    nav_panel("Wellness", icon = icon("bed"), mod_wellness_ui("wellness")),
-    nav_panel("Testing", icon = icon("dumbbell"), mod_testing_ui("testing")),
-    nav_panel("Individual Report", icon = icon("id-card"),
-              mod_individual_ui("individual")),
-    nav_spacer(),
-    nav_item(uiOutput("data_status"))
+  rail <- tags$aside(
+    class = "ams-rail",
+    div(class = "ams-brand",
+        tags$img(src = "img/eagle.png", alt = "Life University Eagles"),
+        div(div(class = "ams-brand-name", "Life U Rugby"),
+            div(class = "ams-brand-sub", "Performance AMS"))),
+    tags$nav(class = "ams-nav", `aria-label` = "Sections",
+             lapply(seq_along(AMS_TABS), function(i) {
+               t <- AMS_TABS[[i]]
+               tags$button(type = "button",
+                           class = paste("ams-nav-btn", if (i == 1) "active"),
+                           `data-nav` = t[[1]], onclick = "amsNav(this)",
+                           icon(t[[3]]), t[[2]])
+             })),
+    div(class = "ams-feeds",
+        div(class = "ams-feeds-lbl", "Data feeds"),
+        uiOutput("data_status"))
   )
+
+  main <- tags$main(
+    class = "ams-main",
+    navset_hidden(
+      id = "main_nav",
+      nav_panel_hidden("home",         mod_home_ui("home")),
+      nav_panel_hidden("plan",         mod_season_plan_ui("plan")),
+      nav_panel_hidden("availability", mod_availability_ui("availability")),
+      # The Hub also hosts the Weekly Load, Longitudinal and Positional
+      # tables (collapsed), so those modules' servers keep running below.
+      nav_panel_hidden("hub",          mod_load_hub_ui("hub")),
+      nav_panel_hidden("analyzer",     mod_match_analyzer_ui()),
+      nav_panel_hidden("vaccine",      mod_speed_vaccine_ui("vaccine")),
+      nav_panel_hidden("wellness",     mod_wellness_ui("wellness")),
+      nav_panel_hidden("testing",      mod_testing_ui("testing")),
+      nav_panel_hidden("individual",   mod_individual_ui("individual"))
+    )
+  )
+  div(class = "ams-shell", rail, main)
 }
 
 login_screen <- function(msg = NULL) {
   div(
     style = "max-width:400px;margin:12vh auto;",
     card(
-      card_header("Life University Rugby — AMS"),
+      card_header(div(class = "d-flex align-items-center gap-3",
+                      tags$img(src = "img/eagle.png", alt = "", width = 48),
+                      "Life University Rugby AMS")),
       p(class = "text-muted small",
         "This dashboard contains athlete medical and performance data.
          Enter the staff password to continue."),
@@ -126,7 +150,14 @@ login_screen <- function(msg = NULL) {
 # scroll, not be squeezed to fit the window.
 ui <- page_fluid(
   theme = ams_theme,
-  tags$head(tags$title("Life University Rugby AMS")),
+  tags$head(
+    tags$title("Life University Rugby AMS"),
+    tags$link(rel = "stylesheet", href = paste0(
+      "https://fonts.googleapis.com/css2?family=Barlow+Condensed:",
+      "wght@500;600;700&display=swap")),
+    tags$link(rel = "stylesheet", href = "ams.css"),
+    tags$script(src = "ams.js")
+  ),
   uiOutput("shell")
 )
 
@@ -259,6 +290,11 @@ server <- function(input, output, session) {
     mod_testing_server("testing", app_data)
     mod_individual_server("individual", app_data, wellness_scored,
                           vaccine_status)
+    mod_season_plan_server("plan")
+    mod_load_hub_server("hub", app_data)
+
+    # Side rail -> hidden navset (see app_body / www/ams.js).
+    observeEvent(input$nav_to, nav_select("main_nav", input$nav_to))
 
     output$data_status <- renderUI({
       live <- app_data()$live
@@ -278,13 +314,15 @@ server <- function(input, output, session) {
         if (exists("app_build_time")) app_build_time() else "",
         error = function(e) "")
 
-      div(class = "d-flex align-items-center px-2",
-          lbl(live["gps"], "GPS"), lbl(live["wellness"], "Wellness"),
-          lbl(live["testing"], "Testing"),
-          span(class = "ms-2", style = "font-size:0.68rem;color:#8A8A8A",
-               title = paste("Build", built), stamp))
+      tagList(
+        div(class = "d-flex flex-wrap gap-1",
+            lbl(live["gps"], "GPS"), lbl(live["wellness"], "Wellness"),
+            lbl(live["testing"], "Testing")),
+        div(style = "font-size:0.7rem;color:#8A8A8A;margin-top:6px",
+            title = paste("Build", built), stamp))
     })
   })
 }
 
 shinyApp(ui, server)
+
